@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Homeschool Hours Log</title>
+<meta name="description" content="Log homeschool hours for each child and see Missouri (1,000 / 600 / 400) or New York (900 / 990 by quarter) progress. Prints the records. Works offline; data stays on this device.">
+<meta name="theme-color" content="#1f5f4a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="bar">
+  <h1>Homeschool Hours Log</h1>
+  <div class="pick" id="pick" hidden>
+    <label for="child">Student</label><select id="child"></select>
+    <label for="year">School year</label><select id="year"></select>
+  </div>
+</header>
+
+<main>
+  <section id="welcome" class="card" hidden>
+    <h2>Add your first student</h2>
+    <p>Log each day's hours by subject. The app adds them up against your state's rule and prints the records you keep.
+      Everything is saved on this device only; nothing is sent anywhere.</p>
+    <form id="firstForm" class="fields">
+      <div><label for="fName">Student's first name</label><input id="fName" autocomplete="off" maxlength="60" required></div>
+      <div><label for="fState">State</label><select id="fState"><option value="MO">Missouri</option><option value="NY">New York</option></select></div>
+      <div><label for="fGrade">Grade</label><select id="fGrade" class="grades"></select></div>
+      <div class="end"><button type="submit">Add student</button></div>
+    </form>
+  </section>
+
+  <nav class="tabs" id="tabs" role="tablist" hidden>
+    <button role="tab" data-tab="log" aria-selected="true">Log</button>
+    <button role="tab" data-tab="progress" aria-selected="false">Progress</button>
+    <button role="tab" data-tab="reports" aria-selected="false">Print records</button>
+    <button role="tab" data-tab="setup" aria-selected="false">Students and data</button>
+  </nav>
+
+  <section id="log" class="tab" hidden>
+    <div class="card">
+      <h2>Add hours</h2>
+      <form id="entryForm" class="fields">
+        <div><label for="eDate">Date</label><input id="eDate" type="date" required></div>
+        <div><label for="eSubject">Subject</label><select id="eSubject"></select></div>
+        <div id="eOtherBox" hidden><label for="eOther">New subject</label><input id="eOther" maxlength="60" autocomplete="off"></div>
+        <div><label for="eHours">Hours</label><input id="eHours" type="number" min="0.25" max="24" step="0.25" inputmode="decimal" placeholder="1.5"></div>
+        <div class="mo-only"><label for="ePlace">Where</label><select id="ePlace"><option value="home">At home</option><option value="away">Away from home</option></select></div>
+        <div class="mo-only check"><label><input id="eCore" type="checkbox"> Core subject</label></div>
+        <div class="wide"><label for="eNote">What you did (optional)</label><input id="eNote" maxlength="300" autocomplete="off" placeholder="Chapter 4 fractions; library trip"></div>
+        <div class="end"><button type="submit">Add</button></div>
+      </form>
+      <p id="eMsg" class="msg" role="status"></p>
+      <p class="small" id="weekLine"></p>
+    </div>
+    <div class="card">
+      <h2 id="listHead">Hours this school year</h2>
+      <p id="undoBox" class="msg" hidden>Entry removed. <button type="button" class="link" id="undo">Undo</button></p>
+      <div class="scroll"><table class="list"><thead id="listCols"></thead><tbody id="list"></tbody></table></div>
+      <p id="listEmpty" class="small" hidden>No hours logged for this school year yet.</p>
+    </div>
+  </section>
+
+  <section id="progress" class="tab" hidden>
+    <div class="card" id="progressBody"></div>
+  </section>
+
+  <section id="reports" class="tab" hidden>
+    <div class="card no-print">
+      <h2>Print a record</h2>
+      <div class="fields">
+        <div><label for="rWhich">Record</label><select id="rWhich"></select></div>
+        <div><label for="parent">Parent or instructor</label><input id="parent" maxlength="80" autocomplete="off"></div>
+        <div class="ny-only"><label for="district">School district</label><input id="district" maxlength="80" autocomplete="off"></div>
+        <div class="end"><button type="button" id="print">Print or save as PDF</button></div>
+      </div>
+      <div id="rFields"></div>
+    </div>
+    <div class="card doc" id="doc"></div>
+  </section>
+
+  <section id="setup" class="tab" hidden>
+    <div class="card">
+      <h2>This student</h2>
+      <div class="fields">
+        <div><label for="sName">First name</label><input id="sName" maxlength="60" autocomplete="off"></div>
+        <div><label for="sState">State</label><select id="sState"><option value="MO">Missouri</option><option value="NY">New York</option></select></div>
+        <div><label for="sGrade">Grade</label><select id="sGrade" class="grades"></select></div>
+      </div>
+      <div class="ny-only">
+        <h3>Quarterly report dates for <span id="dYear"></span></h3>
+        <p class="small">Use the dates in this year's IHIP. They start as New York City's suggested dates.</p>
+        <div class="fields">
+          <div><label for="d1">1st report</label><input id="d1" type="date"></div>
+          <div><label for="d2">2nd report</label><input id="d2" type="date"></div>
+          <div><label for="d3">3rd report</label><input id="d3" type="date"></div>
+          <div><label for="d4">4th report</label><input id="d4" type="date"></div>
+        </div>
+        <p id="dMsg" class="msg warn" role="status"></p>
+      </div>
+      <h3>Subjects</h3>
+      <p class="small mo-only">Core subjects count toward Missouri's 600 core hours: reading, language arts, mathematics, social studies and science.</p>
+      <p class="small ny-only">The list starts with the subjects 8 NYCRR 100.10(e)(2) lists for the grade. Match it to your IHIP.</p>
+      <ul id="subjects" class="subjects"></ul>
+      <form id="subForm" class="fields">
+        <div><label for="newSub">Add a subject</label><input id="newSub" maxlength="60" autocomplete="off"></div>
+        <div class="end"><button type="submit">Add subject</button></div>
+      </form>
+      <p><button type="button" class="danger" id="removeChild">Remove this student</button> <span id="removeMsg" class="msg"></span></p>
+    </div>
+    <div class="card">
+      <h2>Add another student</h2>
+      <form id="addForm" class="fields">
+        <div><label for="aName">First name</label><input id="aName" maxlength="60" autocomplete="off" required></div>
+        <div><label for="aState">State</label><select id="aState"><option value="MO">Missouri</option><option value="NY">New York</option></select></div>
+        <div><label for="aGrade">Grade</label><select id="aGrade" class="grades"></select></div>
+        <div class="end"><button type="submit">Add student</button></div>
+      </form>
+    </div>
+    <div class="card">
+      <h2>Your data</h2>
+      <p class="small">Your logs are saved on this device only. Download a backup now and then, and keep it with your records.</p>
+      <p class="buttons">
+        <button type="button" id="csv">Download hours as a spreadsheet (CSV)</button>
+        <button type="button" id="backup">Download a backup</button>
+        <label class="button" for="restore">Restore a backup</label><input id="restore" type="file" accept=".json,application/json" class="visually-hidden">
+      </p>
+      <p id="dataMsg" class="msg" role="status"></p>
+    </div>
+    <p class="small">Hour rules: Missouri RSMo 167.012 and 167.031; New York 8 NYCRR 100.10. This app adds up your logged hours; it isn't legal advice.
+      <a href="privacy.html">Privacy</a></p>
+  </section>
+</main>
+<script src="mo-homeschool-engine.js"></script>
+<script src="ny-homeschool-engine.js"></script>
+<script src="log-core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
