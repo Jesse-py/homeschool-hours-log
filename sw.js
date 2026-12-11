@@ -1,5 +1,5 @@
 // Offline support: the app shell is cached on install and served cache-first. Bump VERSION whenever a file below changes.
-const VERSION = 'hhl-1';
+const VERSION = 'hhl-2';
 const FILES = ['./', 'index.html', 'app.css', 'app.js', 'log-core.js', 'mo-homeschool-engine.js', 'ny-homeschool-engine.js', 'privacy.html',
   'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png'];
 
